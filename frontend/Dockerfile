@@ -11,7 +11,13 @@ COPY . .
 RUN npm run build
 
 FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Defaults for Docker Compose; hosting platforms override them with service variables.
+# PORT: port nginx listens on. API_UPSTREAM: backend address that /api is passed to.
+# NGINX_ENTRYPOINT_LOCAL_RESOLVERS: lets the image fill in NGINX_LOCAL_RESOLVERS from /etc/resolv.conf.
+ENV PORT=80 \
+    API_UPSTREAM=http://backend:8080 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
